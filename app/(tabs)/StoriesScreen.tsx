@@ -7,10 +7,13 @@ import {
   ActivityIndicator,
   Alert,
   ScrollView,
+  Modal,
+  TextInput,
 } from "react-native";
 import Markdown from "react-native-markdown-display";
 import { compileStory, listStories, downloadMd, getSignedUrl } from "@/lib/api";
 import { WebView } from "react-native-webview";
+import { supabase } from "@/supabase";
 
 type StoryRow = {
   id: string;
@@ -21,6 +24,8 @@ type StoryRow = {
   created_at: string;
 };
 
+const ymd = (d: Date) => d.toISOString().slice(0, 10); // YYYY-MM-DD
+
 export default function StoriesScreen() {
   const [stories, setStories] = useState<StoryRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -28,6 +33,9 @@ export default function StoriesScreen() {
   const [viewMd, setViewMd] = useState<string>("");
   const [compilingId, setCompilingId] = useState<string | null>(null);
   const [useWebView, setUseWebView] = useState(false);
+  const [isModalVisible, setModalVisible] = useState(false);
+  const [days, setDays] = useState(7);
+  const [creatingStory, setCreatingStory] = useState(false);
 
   async function refresh() {
     setLoading(true);
@@ -78,6 +86,26 @@ export default function StoriesScreen() {
       Alert.alert("Compile failed", e.message ?? String(e));
     } finally {
       setCompilingId(null);
+    }
+  }
+
+  async function createStoryFromEntries() {
+    try {
+      setCreatingStory(true);
+      const to = new Date();
+      const from = new Date();
+      from.setDate(to.getDate() - (days - 1));
+      await compileStory({
+        from: ymd(from),
+        to: ymd(to),
+        title: `Story from ${ymd(from)} to ${ymd(to)}`,
+      });
+      Alert.alert("Success", "Story compiled successfully.");
+      refresh();
+    } catch (e: any) {
+      Alert.alert("Error", e.message ?? String(e));
+    } finally {
+      setCreatingStory(false);
     }
   }
 
@@ -226,6 +254,44 @@ export default function StoriesScreen() {
           )}
         />
       )}
+
+      {/* Compile New Story Button - Example: Compiles the first story */}
+      {stories.length > 0 && (
+        <TouchableOpacity
+          style={styles.compileButton}
+          onPress={() => setModalVisible(true)}
+        >
+          <Text style={styles.compileButtonText}>Compile New Story</Text>
+        </TouchableOpacity>
+      )}
+
+      <Modal visible={isModalVisible} animationType="slide">
+        <View style={styles.modalContainer}>
+          <Text style={styles.modalTitle}>Compile Story</Text>
+          <TextInput
+            style={styles.input}
+            keyboardType="numeric"
+            value={String(days)}
+            onChangeText={(value) => setDays(Number(value))}
+            placeholder="Enter number of days"
+          />
+          <TouchableOpacity
+            onPress={() => {
+              setModalVisible(false);
+              createStoryFromEntries();
+            }}
+            style={styles.createStoryButton}
+          >
+            <Text style={styles.createStoryButtonText}>Create Story</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => setModalVisible(false)}
+            style={styles.cancelButton}
+          >
+            <Text style={styles.cancelButtonText}>Cancel</Text>
+          </TouchableOpacity>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -421,5 +487,68 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 16,
     maxHeight: 300,
+  },
+  compileButton: {
+    marginTop: 16,
+    paddingVertical: 12,
+    borderRadius: 6,
+    backgroundColor: "#3b82f6",
+    alignItems: "center",
+  },
+  compileButtonText: {
+    color: "white",
+    fontWeight: "600",
+    fontSize: 16,
+  },
+  modalContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+    backgroundColor: "white",
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: "#374151",
+    marginBottom: 16,
+  },
+  input: {
+    height: 50,
+    width: "100%",
+    borderColor: "#d1d5db",
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 16,
+    fontSize: 16,
+    color: "#374151",
+    marginBottom: 16,
+  },
+  createStoryButton: {
+    height: 50,
+    width: "100%",
+    borderRadius: 8,
+    backgroundColor: "#3b82f6",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  createStoryButtonText: {
+    color: "white",
+    fontWeight: "600",
+    fontSize: 16,
+  },
+  cancelButton: {
+    height: 50,
+    width: "100%",
+    borderRadius: 8,
+    backgroundColor: "#f3f4f6",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  cancelButtonText: {
+    color: "#374151",
+    fontWeight: "600",
+    fontSize: 16,
   },
 });

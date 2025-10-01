@@ -1,13 +1,32 @@
-import { View, Text, Button, StyleSheet } from "react-native";
+import { View, Text, Button, StyleSheet, Alert } from "react-native";
 import { useRouter } from "expo-router";
 import { supabase } from "@/supabase";
+import { useState } from "react";
+import LoginScreen from "@/app/(tabs)/LoginScreen";
 
-export default function SettingsScreen() {
-  const router = useRouter();
+interface SettingsScreenProps {
+  onLogout: () => void;
+}
+
+export default function SettingsScreen({ onLogout }: SettingsScreenProps) {
+  const [isLoggedIn, setIsLoggedIn] = useState(true);
 
   async function handleLogout() {
-    await supabase.auth.signOut();
-    router.replace("/LoginScreen");
+    Alert.alert("Logout", "Are you sure you want to logout?", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Logout",
+        onPress: async () => {
+          await supabase.auth.signOut();
+          setIsLoggedIn(false);
+          onLogout();
+        },
+      },
+    ]);
+  }
+
+  if (!isLoggedIn) {
+    return <LoginScreen onLogin={() => setIsLoggedIn(true)} />;
   }
 
   return (

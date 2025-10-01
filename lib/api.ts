@@ -1,3 +1,6 @@
+import Constants from 'expo-constants';
+import { supabase } from '@/supabase';
+
 /** Fetch last 30 entries for the current user */
 export async function fetchPastEntries() {
   const session = (await supabase.auth.getSession()).data.session;
@@ -11,8 +14,7 @@ export async function fetchPastEntries() {
   if (error) throw error;
   return data;
 }
-import Constants from 'expo-constants';
-import { supabase } from '@/supabase';
+
 
 const extra = Constants.expoConfig!.extra as any;
 const FUNCTIONS_BASE = extra.FUNCTIONS_BASE ?? `${extra.SUPABASE_URL}/functions/v1`;
@@ -43,7 +45,7 @@ export async function compileStory({ from, to, title }: { from: string; to: stri
   const session = (await supabase.auth.getSession()).data.session;
   if (!session) throw new Error('Not authenticated');
 
-  const res = await fetch(`${FUNCTIONS_BASE}/create_story`, {
+  const res = await fetch(`${FUNCTIONS_BASE}/compile_story`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

@@ -9,7 +9,11 @@ import {
 } from "react-native";
 import { supabase } from "@/supabase";
 
-export default function LoginScreen({}: {}) {
+interface LoginScreenProps {
+  onLogin: () => void;
+}
+
+export default function LoginScreen({ onLogin }: LoginScreenProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -20,7 +24,9 @@ export default function LoginScreen({}: {}) {
       email,
       password,
     });
-
+    if (data && onLogin) {
+      onLogin();
+    }
     if (data) {
       router.replace("/TodayScreen");
     }
