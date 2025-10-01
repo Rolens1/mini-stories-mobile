@@ -13,7 +13,7 @@ import {
 import Markdown from "react-native-markdown-display";
 import { compileStory, listStories, downloadMd, getSignedUrl } from "@/lib/api";
 import { WebView } from "react-native-webview";
-import { supabase } from "@/supabase";
+import { supabase } from "@/lib/supabase";
 
 type StoryRow = {
   id: string;

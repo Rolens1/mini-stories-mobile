@@ -1,5 +1,5 @@
 import Constants from 'expo-constants';
-import { supabase } from '@/supabase';
+import { supabase } from '@/lib/supabase';
 
 /** Fetch last 30 entries for the current user */
 export async function fetchPastEntries() {

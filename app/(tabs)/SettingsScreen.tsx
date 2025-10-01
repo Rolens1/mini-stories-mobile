@@ -1,6 +1,6 @@
 import { View, Text, Button, StyleSheet, Alert } from "react-native";
 import { useRouter } from "expo-router";
-import { supabase } from "@/supabase";
+import { supabase } from "@/lib/supabase";
 import { useState } from "react";
 import LoginScreen from "@/app/(tabs)/LoginScreen";
 

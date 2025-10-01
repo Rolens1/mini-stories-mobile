@@ -10,7 +10,7 @@ import LoginScreen from "@/app/(tabs)/LoginScreen";
 import TodayScreen from "@/app/(tabs)/TodayScreen";
 import StoriesScreen from "@/app/(tabs)/StoriesScreen";
 import SettingsScreen from "@/app/(tabs)/SettingsScreen";
-import { supabase } from "@/supabase";
+import { supabase } from "@/lib/supabase";
 
 export default function HomeTab() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
