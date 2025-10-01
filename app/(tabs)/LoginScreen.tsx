@@ -8,6 +8,7 @@ import {
   ScrollView,
 } from "react-native";
 import { supabase } from "@/lib/supabase";
+import { useRouter } from "expo-router";
 
 interface LoginScreenProps {
   onLogin: () => void;
@@ -32,6 +33,15 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
     }
 
     if (error) {
+      Alert.alert("Error", error.message);
+    }
+  }
+
+  async function register() {
+    const { error } = await supabase.auth.signUp({ email, password });
+    if (!error) {
+      Alert.alert("Success", "Check your email inbox");
+    } else {
       Alert.alert("Error", error.message);
     }
   }
@@ -81,16 +91,17 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
           <TouchableOpacity style={styles.button} onPress={signIn}>
             <Text style={styles.buttonText}>Sign in</Text>
           </TouchableOpacity>
+
+          <TouchableOpacity onPress={register}>
+            <Text style={styles.registerText}>Register</Text>
+          </TouchableOpacity>
         </View>
       </View>
     </ScrollView>
   );
 }
 
-import { StyleSheet } from "react-native";
-import { useRouter } from "expo-router";
-
-const styles = StyleSheet.create({
+const styles = {
   container: {
     flexGrow: 1,
     justifyContent: "center" as const,
@@ -99,7 +110,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#f8fafc",
   },
   card: {
-    width: "100%",
+    alignSelf: "stretch" as const,
     maxWidth: 400,
     backgroundColor: "white",
     borderRadius: 12,
@@ -172,4 +183,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "600" as const,
   },
-});
+  registerText: {
+    color: "#3b82f6",
+    fontSize: 16,
+    fontWeight: "600" as const,
+    textAlign: "center" as const,
+    marginTop: 12,
+  },
+};
