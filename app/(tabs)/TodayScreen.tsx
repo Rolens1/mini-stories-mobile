@@ -1,12 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { StyleSheet, Alert, ScrollView } from "react-native";
-// Type for past entries
-type Entry = {
-  day: string;
-  text: string;
-  mood?: string;
-  source?: string;
-};
 import {
   TextInput,
   Button,
@@ -19,6 +12,14 @@ import {
 } from "react-native-paper";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { saveToday, fetchPastEntries } from "@/lib/api";
+
+// Type for past entries
+type Entry = {
+  day: string;
+  text: string;
+  mood?: string;
+  source?: string;
+};
 
 function isoDate(d = new Date()) {
   return d.toISOString().slice(0, 10);
@@ -35,7 +36,7 @@ export default function TodayScreen() {
     try {
       setBusy(true);
       await AsyncStorage.setItem("@today", text);
-      await saveToday({ content: text, dateKey: isoDate() });
+      await saveToday({ content: text, dateKey: isoDate().toString() });
       Alert.alert("Saved", "Your entry was saved.");
       fetchEntries();
     } catch (e: any) {

@@ -22,6 +22,9 @@ export async function saveToday({ content, dateKey }: { content: string; dateKey
   const session = (await supabase.auth.getSession()).data.session;
   if (!session) throw new Error('Not authenticated');
 
+  const user_id = session.user.id;
+  if (!content) throw new Error('No content available to save.');
+
   const res = await fetch(`${FUNCTIONS_BASE}/upsert_entry`, {
     method: 'POST',
     headers: {
@@ -29,7 +32,7 @@ export async function saveToday({ content, dateKey }: { content: string; dateKey
       apikey: extra.SUPABASE_ANON_KEY,
       Authorization: `Bearer ${session.access_token}`,
     },
-    body: JSON.stringify({ content, dateKey }),
+    body: JSON.stringify({ user_id, day: dateKey, text: content, source: 'mobile' }),
   });
   if (!res.ok) throw new Error(await res.text());
   return res.json();
